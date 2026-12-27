@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "k8s-operation-plateform-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
