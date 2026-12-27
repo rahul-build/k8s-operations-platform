@@ -1,4 +1,4 @@
-```dockerignore
+
 .env
 .env.*
 
@@ -17,4 +17,3 @@ htmlcov/
 
 .DS_Store
 Thumbs.db
-```
