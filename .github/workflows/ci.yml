@@ -1,4 +1,5 @@
-﻿name: Kubernetes Operations Platform CI
+﻿
+name: Kubernetes Operations Platform CI/CD
 
 on:
   push:
@@ -12,10 +13,10 @@ permissions:
   contents: read
 
 jobs:
-
   backend-test:
     name: Backend Tests
     runs-on: ubuntu-latest
+
     env:
       DATABASE_URL: "sqlite://"
 
@@ -41,7 +42,6 @@ jobs:
 
       - name: Run backend tests
         run: python -m pytest -v
-
 
   frontend-validation:
     name: Frontend Validation
@@ -71,32 +71,49 @@ jobs:
       - name: Build frontend application
         run: npm run build
 
-
   docker-build:
-    name: Docker Image Build
+    name: Build and Publish Docker Images
     runs-on: ubuntu-latest
 
     needs:
       - backend-test
       - frontend-validation
 
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Configure AWS credentials using OIDC
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_ECR_PUBLISH == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Authenticate to Amazon ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_ECR_PUBLISH == 'true'
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build backend Docker image
-        run: |
-          docker buildx build \
-            --load \
-            --tag k8s-operations-platform-backend:ci \
-            ./backend
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_ECR_PUBLISH == 'true' }}
+          tags: |
+            ${{ steps.ecr-login.outputs.registry != '' && format('{0}/k8s-operations-platform/dev/backend:{1}', steps.ecr-login.outputs.registry, github.sha) || 'k8s-operations-platform-backend:ci' }}
 
-      - name: Build frontend Docker image
-        run: |
-          docker buildx build \
-            --load \
-            --tag k8s-operations-platform-frontend:ci \
-            ./frontend
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_ECR_PUBLISH == 'true' }}
+          tags: |
+            ${{ steps.ecr-login.outputs.registry != '' && format('{0}/k8s-operations-platform/dev/frontend:{1}', steps.ecr-login.outputs.registry, github.sha) || 'k8s-operations-platform-frontend:ci' }}

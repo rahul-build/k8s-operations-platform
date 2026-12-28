@@ -44,3 +44,6 @@ override.tf.json
 # OS
 .DS_Store
 Thumbs.db
+infrastructure/terraform/environments/*/terraform.tfvars
+
+infrastructure/terraform/bootstrap/state/terraform.tfvars
