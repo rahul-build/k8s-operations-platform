@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+
+from datetime import datetime
 from typing import Literal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,15 +18,19 @@ class ClusterCreate(BaseModel):
     region: str | None = None
 
 
+class ClusterUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    environment: ClusterEnvironment | None = None
+    region: str | None = None
+
+
 class ClusterResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID = Field(default_factory=uuid4)
+    id: UUID
     name: str
     environment: ClusterEnvironment
     provider: ClusterProvider
     region: str | None = None
     status: ClusterStatus = "unknown"
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
-    )
+    created_at: datetime

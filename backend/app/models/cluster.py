@@ -1,9 +1,15 @@
-﻿from datetime import datetime, timezone
+﻿
+from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, String
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    String,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import Uuid
 
 from app.database.session import Base
 
@@ -12,6 +18,10 @@ class Cluster(Base):
     __tablename__ = "clusters"
 
     __table_args__ = (
+        UniqueConstraint(
+            "name",
+            name="uq_clusters_name",
+        ),
         CheckConstraint(
             "environment IN ('dev', 'staging', 'production')",
             name="ck_clusters_environment",
@@ -63,4 +73,3 @@ class Cluster(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
-
