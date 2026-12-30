@@ -6,4 +6,3 @@ resources:
   - postgres
   - backend
   - frontend
-  - gitops-demo
