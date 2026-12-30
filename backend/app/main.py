@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from app.api.clusters import router as clusters_router
 from app.database.session import engine
+from app.metrics import PrometheusMetricsMiddleware, metrics_app
 
 
 app = FastAPI(
@@ -11,7 +12,8 @@ app = FastAPI(
     description="Multi-Cluster Kubernetes Operations and Automation Platform",
     version="1.0.0",
 )
-
+app.add_middleware(PrometheusMetricsMiddleware)
+app.mount("/metrics", metrics_app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],

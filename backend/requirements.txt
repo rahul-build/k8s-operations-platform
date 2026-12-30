@@ -7,3 +7,4 @@ psycopg[binary]==3.3.11
 alembic==1.20.1
 pydantic-settings>=2.0,<3.0
 kubernetes==37.0.3
+prometheus-client==0.21.1
