@@ -34,3 +34,10 @@ datasources:
         url: http://prometheus-server.monitoring.svc.cluster.local
         isDefault: true
         editable: false
+startupProbe:
+  httpGet:
+    path: /healthz
+    port: grafana
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 60
